@@ -39,7 +39,7 @@ GET https://jcizfmpagprxyhvzuymx.supabase.co/auth/v1/oauth/authorize
       &code_challenge=<S256>&code_challenge_method=S256
    │ 2. Supabase valida el cliente y redirige a:
    ▼
-https://infinihon.vercel.app/oauth-consent?authorization_id=<id>     ← esta repo
+https://infinihon.vercel.app/{authorization_path}?authorization_id=<id>   ← esta repo
    │ 3. la pantalla exige sesión de InfiniHon (si no hay, /auth?redirect=…)
    │ 4. muestra la app y los permisos
    │ 5. POST /auth/v1/oauth/authorizations/<id>/consent  { action: approve|deny }
@@ -91,9 +91,9 @@ con `(auth.jwt() ->> 'client_id')`.
 | `web/app/auth/src/oauth/consentApi.ts` | Cliente de los dos endpoints de consentimiento (sin dependencias: usa el helper `sb()` del sitio) |
 | `web/app/auth/src/oauth/ConsentApp.tsx` | La pantalla (`/oauth-consent?authorization_id=…`) |
 | `web/app/auth/src/oauth/consent.css` | Estilos propios, sobre la tarjeta de cristal de `/auth` |
-| `web/app/auth/src/App.tsx` | Enruta `/oauth-consent` a `ConsentApp` |
+| `web/app/auth/src/App.tsx` | Enruta `/oauth-consent` (y `/oauth/consent`) a `ConsentApp` |
 | `web/app/auth/src/lib/supabase.ts` | `getSafeRedirect()`/`destinationAfterLogin()`: tras iniciar sesión se vuelve a la solicitud en curso, incluso siendo admin |
-| `vercel.json`, `server.js` | Publican `/oauth-consent` desde `auth.html` |
+| `vercel.json`, `server.js` | Publican las dos rutas desde `auth.html` |
 
 La pantalla **no usa** `@supabase/supabase-js`: el sitio habla con GoTrue por
 REST (`/auth/v1/...`) con su propio almacenamiento de sesión. Los endpoints
@@ -111,9 +111,9 @@ POST /auth/v1/oauth/authorizations/{authorization_id}/consent   { action }
 **Authentication → OAuth Server**:
 
 1. Activar *OAuth 2.1 server capabilities*.
-2. **Authorization Path**: `/oauth-consent`
-   (no confundir con la ruta del sitio: Supabase la combina con el *Site URL*,
-   que ya es `https://infinihon.vercel.app`).
+2. **Authorization Path**: `/oauth-consent` (o `/oauth/consent`: el sitio
+   acepta las dos). No confundir con la ruta del sitio: Supabase la combina con
+   el *Site URL*, que ya es `https://infinihon.vercel.app`.
 3. *Dynamic client registration*: dejar **desactivado** (solo hacen falta los
    clientes que registremos a mano).
 

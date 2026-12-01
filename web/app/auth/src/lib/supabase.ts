@@ -269,7 +269,7 @@ export function getSafeRedirect(): string | null {
     // consentimiento, no a /account. Se reconstruye en vez de confiar en la
     // cadena recibida, así no se puede colar una ruta arbitraria bajo
     // /oauth-consent. Sin identificador, esa pantalla no sirve de nada.
-    if (r.startsWith("/oauth-consent")) {
+    if (r.startsWith("/oauth-consent") || r.startsWith("/oauth/consent")) {
       const authorizationId = new URLSearchParams(r.split("?")[1] ?? "").get("authorization_id");
       if (!authorizationId) return null;
       return `/oauth-consent?authorization_id=${encodeURIComponent(authorizationId)}`;

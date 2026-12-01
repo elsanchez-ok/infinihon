@@ -31,6 +31,7 @@ const APP_ROUTES = [
   ['/tienda', 'tienda.html'],
   ['/auth', 'auth.html'],
   ['/oauth-consent', 'auth.html'],
+  ['/oauth/consent', 'auth.html'],
   ['/admin', 'admin.html'],
   ['/account', 'account.html'],
   ['/member', 'member.html'],

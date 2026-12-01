@@ -25,7 +25,12 @@ export default function App() {
   // Pantalla de consentimiento del OAuth 2.1 Server ("Continuar con
   // InfiniHon" para apps de terceros, p. ej. Atelier Graphics). Supabase
   // manda aquí con ?authorization_id=... (ver web/app/auth/src/oauth).
-  if (pathname === "/oauth-consent") {
+  //
+  // Se aceptan las dos formas porque el "Authorization Path" del panel de
+  // Supabase se configura a mano y es fácil que quede como /oauth/consent
+  // (que es el ejemplo de la documentación de Supabase) en vez de
+  // /oauth-consent. La ruta canónica del sitio es /oauth-consent.
+  if (pathname === "/oauth-consent" || pathname === "/oauth/consent") {
     return <ConsentApp navigate={navigate} />;
   }
 
