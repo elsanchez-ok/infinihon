@@ -8,6 +8,7 @@ export type RegisterValues = {
   termsAccepted: boolean;
 };
 export type RecoveryValues = { email: string };
+export type NewPasswordValues = { password: string; confirmPassword: string };
 export type FieldErrors<T> = Partial<Record<keyof T, string>>;
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -51,6 +52,20 @@ export function validateRegister(values: RegisterValues): FieldErrors<RegisterVa
         ? "Las contraseñas no coinciden."
         : undefined,
     termsAccepted: values.termsAccepted ? undefined : "Debes aceptar los términos y condiciones.",
+  };
+}
+
+/** Solo en la pantalla de nueva contraseña (enlace del correo). */
+export function validateNewPassword(values: NewPasswordValues): FieldErrors<NewPasswordValues> {
+  return {
+    password: passwordScore(values.password) === passwordRequirements.length
+      ? undefined
+      : "La contraseña debe cumplir los cinco requisitos de seguridad.",
+    confirmPassword: !values.confirmPassword
+      ? "Confirma tu contraseña."
+      : values.confirmPassword !== values.password
+        ? "Las contraseñas no coinciden."
+        : undefined,
   };
 }
 

@@ -30,6 +30,7 @@ const MIME_TYPES = {
 const APP_ROUTES = [
   ['/tienda', 'tienda.html'],
   ['/auth', 'auth.html'],
+  ['/auth/reset-password', 'auth.html'],
   ['/oauth-consent', 'auth.html'],
   ['/oauth/consent', 'auth.html'],
   ['/admin', 'admin.html'],

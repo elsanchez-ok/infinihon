@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { AuthBrandPanel, AuthMark } from "./AuthVisual";
-import { ForgotPasswordForm, LoginForm, RegisterForm } from "./AuthForms";
-import { consumeOAuthRedirect, isAdminUser, postLoginPath } from "../lib/supabase";
+import { ForgotPasswordForm, LoginForm, RegisterForm, ResetPasswordForm } from "./AuthForms";
+import { captureRecoveryTokens, consumeOAuthRedirect, isAdminUser, postLoginPath } from "../lib/supabase";
 import "./auth.css";
 
-type AuthMode = "login" | "register" | "recovery";
+type AuthMode = "login" | "register" | "recovery" | "reset";
 
 function modeFromPath(pathname: string): AuthMode {
-  if (pathname.replace(/\/$/, "") === "/auth/register") return "register";
-  if (pathname.replace(/\/$/, "") === "/auth/forgot-password") return "recovery";
+  const clean = pathname.replace(/\/$/, "");
+  if (clean === "/auth/register") return "register";
+  if (clean === "/auth/forgot-password") return "recovery";
+  // Pantalla final de recuperación: escribe la contraseña nueva. Se sirve en
+  // /auth/reset-password (el enlace del correo llega a /auth con el token).
+  if (clean === "/auth/reset-password") return "reset";
   return "login";
 }
 
@@ -35,6 +39,28 @@ export default function AuthApp({ pathname, navigate }: { pathname: string; navi
     () => (window.location.hash.length > 1 ? "checking" : "idle"),
   );
   const [socialAuthError, setSocialAuthError] = useState(false);
+  // "capturing" mientras se lee el enlace del correo de recuperación, que llega
+  // con los tokens en el fragmento (#access_token=…&type=recovery) o en ?code=.
+  const [recoveryStatus, setRecoveryStatus] = useState<"idle" | "capturing">(mode === "reset" ? "idle" : "capturing");
+
+  useEffect(() => {
+    if (recoveryStatus !== "capturing") return;
+    let cancelled = false;
+    (async () => {
+      const captured = await captureRecoveryTokens();
+      if (cancelled) return;
+      setRecoveryStatus("idle");
+      if (captured === "captured") {
+        // Hay una sesión de recuperación válida: a la pantalla de contraseña.
+        window.location.assign("/auth/reset-password");
+        return;
+      }
+      if (captured === "expired") {
+        navigate("/auth/reset-password");
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [recoveryStatus, navigate]);
 
   useEffect(() => {
     if (oauthStatus !== "checking") return;
@@ -55,6 +81,7 @@ export default function AuthApp({ pathname, navigate }: { pathname: string; navi
       login: "Acceso | InfiniHon Corp.",
       register: "Crear cuenta | InfiniHon Corp.",
       recovery: "Recuperar acceso | InfiniHon Corp.",
+      reset: "Nueva contraseña | InfiniHon Corp.",
     };
     document.title = pageTitles[mode];
     document.querySelector('meta[name="description"]')?.setAttribute(
@@ -97,16 +124,17 @@ export default function AuthApp({ pathname, navigate }: { pathname: string; navi
               </div>
             </div>
 
-            {(oauthStatus === "checking" || oauthStatus === "redirecting") ? (
+            {(oauthStatus === "checking" || oauthStatus === "redirecting" || recoveryStatus === "capturing") ? (
               <div className="auth-oauth-loading" role="status" aria-live="polite">
                 <span className="auth-oauth-spinner" aria-hidden="true" />
-                <p>Conectando tu cuenta...</p>
+                <p>{recoveryStatus === "capturing" ? "Comprobando el enlace de recuperación..." : "Conectando tu cuenta..."}</p>
               </div>
             ) : (
               <div key={mode} className="auth-view-transition">
                 {mode === "login" && <LoginForm navigate={navigate} onSocialAuthError={() => setSocialAuthError(true)} />}
                 {mode === "register" && <RegisterForm navigate={navigate} />}
                 {mode === "recovery" && <ForgotPasswordForm navigate={navigate} />}
+                {mode === "reset" && <ResetPasswordForm navigate={navigate} />}
               </div>
             )}
           </div>

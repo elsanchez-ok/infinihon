@@ -50,6 +50,30 @@ pantalla de consentimiento ya existe en el sitio (`/oauth-consent`, ver
 poder emitir `id_token`. Guía completa, flujo y ejemplos para la app cliente:
 [`docs/oauth-infinihon.md`](../docs/oauth-infinihon.md).
 
+### Recuperación de contraseña
+
+El flujo completo ya existe en el sitio: `/auth/forgot-password` (pide el
+correo) → correo de Supabase → `/auth/reset-password` (escribe la contraseña
+nueva, guarda con `PUT /auth/v1/user` y deja la sesión iniciada).
+
+Para que funcione de punta a punta hacen falta dos ajustes en el panel:
+
+1. **Redirect URLs** (Authentication → URL Configuration): que
+   `https://infinihon.vercel.app/**` esté permitido —ya lo está— y que el
+   `redirect_to` del correo apunte a `/auth`. Con esa lista, el enlace del
+   correo vuelve a `/auth#access_token=…&type=recovery` y el sitio detecta el
+   tipo `recovery`, guarda los tokens en `sessionStorage` y manda a
+   `/auth/reset-password`.
+2. **SMTP propio** (Project Settings → Auth → SMTP Settings). Sin esto los
+   correos salen por el mailer compartido de Supabase: límite de unos pocos por
+   hora y alta probabilidad de caer en spam. Ya hay `RESEND_API_KEY`; Resend
+   ofrece SMTP en `smtp.resend.com:465`, usuario `resend` y la API key como
+   contraseña, con un remitente de un dominio verificado.
+
+Nota de producto: las cuentas creadas con Google **no tienen contraseña**, así
+que no pueden usar la recuperación. La pantalla lo dice explícitamente
+(ofreciendo «Continuar con Google») sin revelar si un correo existe o no.
+
 ## Entregabilidad del correo de `/contacto`
 
 Mientras el remitente sea el dominio compartido `onboarding@resend.dev`,

@@ -9,6 +9,7 @@
     { "source": "/tienda/:path*", "destination": "/tienda.html" },
     { "source": "/auth", "destination": "/auth.html" },
     { "source": "/auth/:path*", "destination": "/auth.html" },
+    { "source": "/auth/reset-password", "destination": "/auth.html" },
     { "source": "/oauth-consent", "destination": "/auth.html" },
     { "source": "/oauth/consent", "destination": "/auth.html" },
     { "source": "/admin", "destination": "/admin.html" },
