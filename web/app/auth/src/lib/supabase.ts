@@ -245,6 +245,139 @@ export async function authRecover(email: string): Promise<AuthOutcome> {
   }
 }
 
+/* ─────────── Recuperación de contraseña ─────────── */
+
+/**
+ * Tokens de recuperación pendientes, guardados en `sessionStorage` (no en
+ * `localStorage`: la capacidad de cambiar la contraseña no debe sobrevivir al
+ * cierre de la pestaña).
+ */
+const RECOVERY_KEY = "infinihon.auth.recovery";
+
+export interface RecoverySession {
+  access_token: string;
+  refresh_token?: string;
+  expires_at: number;
+}
+
+export type RecoveryCapture = "captured" | "expired" | "none";
+
+/**
+ * Supabase Auth devuelve, al abrir el enlace del correo de recuperación, una de
+ * dos formas:
+ *
+ *   a) `#access_token=…&refresh_token=…&type=recovery` (fragmento, flujo
+ *      implícito: es lo que llega tras `/auth/v1/verify?…&type=recovery`).
+ *   b) `?code=…&type=recovery` (flujo PKCE, `/auth/v1/verify` con redirect).
+ *
+ * Esta función normaliza ambas, exige que el tipo sea `recovery` (para no
+ * confundir la vuelta de un login normal con un cambio de contraseña) y guarda
+ * los tokens en `sessionStorage`. Devuelve `"none"` si la URL no trae nada de
+ * recuperación, así la pantalla puede decidir si redirige a /auth.
+ */
+export async function captureRecoveryTokens(): Promise<RecoveryCapture> {
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const queryParams = new URLSearchParams(window.location.search);
+  const type = hashParams.get("type") ?? queryParams.get("type");
+  const errorCode = hashParams.get("error_code") ?? queryParams.get("error_code");
+  const error = hashParams.get("error") ?? queryParams.get("error");
+
+  // Enlaces caducados o ya usados: Supabase vuelve con error explícito.
+  if (type === "recovery" && (errorCode || error)) {
+    clearRecoverySession();
+    window.history.replaceState(null, "", "/auth/reset-password");
+    return "expired";
+  }
+  if (type !== "recovery") return "none";
+
+  const accessToken = hashParams.get("access_token");
+  const refreshToken = hashParams.get("refresh_token") ?? undefined;
+  const expiresIn = Number(hashParams.get("expires_in") ?? 3600);
+
+  if (accessToken) {
+    writeRecoverySession({ access_token: accessToken, refresh_token: refreshToken, expires_at: Date.now() + expiresIn * 1000 });
+    // Limpia el fragmento: los tokens no deben quedar en la barra de
+    // direcciones ni en el historial.
+    window.history.replaceState(null, "", "/auth/reset-password");
+    return "captured";
+  }
+
+  // Flujo PKCE: se canjea el código por una sesión de recuperación.
+  const code = queryParams.get("code");
+  if (code) {
+    try {
+      const j = await sb("/auth/v1/token?grant_type=pkce", { method: "POST", body: { auth_code: code } });
+      writeRecoverySession({
+        access_token: j.access_token,
+        refresh_token: j.refresh_token,
+        expires_at: Date.now() + Number(j.expires_in ?? 3600) * 1000,
+      });
+      window.history.replaceState(null, "", "/auth/reset-password");
+      return "captured";
+    } catch {
+      clearRecoverySession();
+      window.history.replaceState(null, "", "/auth/reset-password");
+      return "expired";
+    }
+  }
+
+  return "none";
+}
+
+function writeRecoverySession(session: RecoverySession) {
+  try { window.sessionStorage.setItem(RECOVERY_KEY, JSON.stringify(session)); } catch { /* sin almacenamiento */ }
+}
+
+export function readRecoverySession(): RecoverySession | null {
+  try {
+    const raw = window.sessionStorage.getItem(RECOVERY_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as RecoverySession;
+    return parsed?.access_token ? parsed : null;
+  } catch { return null; }
+}
+
+export function clearRecoverySession() {
+  try { window.sessionStorage.removeItem(RECOVERY_KEY); } catch { /* noop */ }
+}
+
+export type ChangePasswordOutcome =
+  | { ok: true; redirect: string }
+  | { ok: false; reason: "expired" | "same-password" | "weak" | "rate-limited" | "network" | "missing-session" };
+
+/**
+ * Cambia la contraseña de la sesión de recuperación y, si sale bien, persiste
+ * esa misma sesión como sesión normal (el usuario queda con la sesión iniciada,
+ * igual que en Supabase: cambiar la contraseña autentica).
+ */
+export async function changeRecoveryPassword(password: string): Promise<ChangePasswordOutcome> {
+  const recovery = readRecoverySession();
+  if (!recovery) return { ok: false, reason: "missing-session" };
+  try {
+    await sb("/auth/v1/user", { method: "PUT", token: recovery.access_token, body: { password } });
+  } catch (e) {
+    if (!(e instanceof SupabaseError)) return { ok: false, reason: "network" };
+    if (e.status === 401 || e.status === 403) { clearRecoverySession(); return { ok: false, reason: "expired" }; }
+    if (e.status === 429) return { ok: false, reason: "rate-limited" };
+    if (e.status === 422 || e.status === 400) {
+      if (/same|different from the old/i.test(e.message)) return { ok: false, reason: "same-password" };
+      return { ok: false, reason: "weak" };
+    }
+    return { ok: false, reason: "network" };
+  }
+
+  // Sesión normal a partir de los tokens de recuperación.
+  const tokens: Tokens = {
+    access_token: recovery.access_token,
+    refresh_token: recovery.refresh_token ?? "",
+    expires_at: recovery.expires_at,
+  };
+  persistSession(tokens, true);
+  clearRecoverySession();
+  const admin = await isAdminUser();
+  return { ok: true, redirect: destinationAfterLogin(admin) };
+}
+
 export async function authSignOut(): Promise<void> {
   const t = await validTokens(true);
   if (t) {

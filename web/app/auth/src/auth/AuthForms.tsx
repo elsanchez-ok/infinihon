@@ -1,14 +1,16 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { authService, type AuthFailureReason, type PendingTokens } from "./authService";
-import { getSafeRedirect, getAccessToken, triggerWelcomeEmail } from "../lib/supabase";
+import { changeRecoveryPassword, getSafeRedirect, getAccessToken, triggerWelcomeEmail, type ChangePasswordOutcome } from "../lib/supabase";
 import { AuthFeedback, AuthLink, FormField, PasswordField, PasswordStrength, ServiceNotice, SocialAuth, SubmitButton } from "./AuthFields";
 import {
   emailError,
   hasErrors,
   validateLogin,
+  validateNewPassword,
   validateRegister,
   type FieldErrors,
   type LoginValues,
+  type NewPasswordValues,
   type RecoveryValues,
   type RegisterValues,
 } from "./validation";
@@ -463,7 +465,30 @@ export function ForgotPasswordForm({ navigate }: { navigate: Navigate }) {
   }
 
   if (state === "success") {
-    return <Completion title="Revisa tu correo." description="Si hay una cuenta asociada a ese correo, recibirás instrucciones para restablecer el acceso." navigate={navigate} />;
+    // El texto cubre a propósito los tres casos sin revelar cuál aplica (no se
+    // debe filtrar si un correo existe): cuenta con contraseña (llega el
+    // enlace), cuenta creada con Google (no hay contraseña que recuperar) y
+    // correo sin cuenta. Para las cuentas de Google se ofrece la salida real.
+    return (
+      <div className="auth-view auth-view-recovery">
+        <Completion
+          title="Revisa tu correo."
+          description="Si hay una cuenta asociada a ese correo, recibirás instrucciones para restablecer el acceso en unos minutos."
+          navigate={navigate}
+        />
+        <div className="auth-service-notice" style={{ marginTop: 24 }}>
+          <span className="auth-service-notice-icon" aria-hidden="true">i</span>
+          <p>
+            <strong>¿Entras con Google?</strong> Las cuentas creadas con Google no tienen
+            contraseña que restablecer: usa el botón <strong>«Continuar con Google»</strong> en el
+            acceso. Revisa también la carpeta de spam.
+          </p>
+        </div>
+        <div className="auth-form-switch auth-form-switch-recovery">
+          <AuthLink href={withRedirect("/auth")} navigate={navigate}>← Volver a iniciar sesión</AuthLink>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -485,4 +510,90 @@ export function ForgotPasswordForm({ navigate }: { navigate: Navigate }) {
       </div>
     </div>
   );
+}
+/**
+ * Pantalla final de la recuperación: llegó desde el enlace del correo, ya hay
+ * una sesión de recuperación guardada y aquí se escribe la contraseña nueva.
+ *
+ * Sin esta pantalla el flujo quedaba a medias: el correo llegaba, pero no
+ * había dónde escribir la contraseña, así que la cuenta nunca se recuperaba.
+ */
+export function ResetPasswordForm({ navigate }: { navigate: Navigate }) {
+  const form = useValidatedForm<NewPasswordValues>({ password: "", confirmPassword: "" }, validateNewPassword, "reset");
+  const [state, setState] = useState<SubmitState>("idle");
+  const [message, setMessage] = useState("");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    if (!form.validateAll()) return;
+    setState("loading");
+    try {
+      const result = await changeRecoveryPassword(form.values.password);
+      if (result.ok) {
+        setState("success");
+        window.setTimeout(() => window.location.assign(result.redirect), 900);
+        return;
+      }
+      setState("error");
+      setMessage(resetFailureText(result.reason));
+    } catch {
+      setState("error");
+      setMessage(resetFailureText("network"));
+    }
+  }
+
+  if (state === "success") {
+    return <Completion title="Contraseña actualizada." description="Ya puedes entrar con tu contraseña nueva. Te llevamos a tu cuenta." navigate={navigate} destination="/account" action="Ir a mi cuenta" />;
+  }
+
+  return (
+    <div className="auth-view auth-view-reset">
+      <FormHeading
+        step="04"
+        title="Nueva contraseña."
+        description="Elige una contraseña que no uses en otro sitio. Al guardarla, tu sesión quedará iniciada."
+      />
+      <form className="auth-form" onSubmit={submit} noValidate>
+        <PasswordField
+          id="reset-password" label="Contraseña nueva" autoComplete="new-password" placeholder="Crea una contraseña segura"
+          value={form.values.password} required maxLength={72} disabled={state === "loading"}
+          onChange={(event) => form.change("password", event.target.value)} onBlur={() => form.blur("password")}
+          error={form.errors.password} describedBy="reset-password-strength"
+        />
+        <PasswordStrength value={form.values.password} expanded />
+        <PasswordField
+          id="reset-confirmPassword" label="Confirmar contraseña nueva" autoComplete="new-password" placeholder="Repite tu contraseña"
+          value={form.values.confirmPassword} required maxLength={72} disabled={state === "loading"}
+          onChange={(event) => form.change("confirmPassword", event.target.value)} onBlur={() => form.blur("confirmPassword")}
+          error={form.errors.confirmPassword}
+        />
+        {message && <AuthFeedback type="error">{message}</AuthFeedback>}
+        <SubmitButton pending={state === "loading"} pendingText="Guardando contraseña...">Guardar contraseña</SubmitButton>
+      </form>
+      <div className="auth-form-switch">
+        <AuthLink href="/auth" navigate={navigate}>← Volver a iniciar sesión</AuthLink>
+      </div>
+    </div>
+  );
+}
+
+type ChangePasswordFailure = Extract<ChangePasswordOutcome, { ok: false }>["reason"];
+
+/** Texto de error de la pantalla de nueva contraseña. */
+function resetFailureText(reason: ChangePasswordFailure): string {
+  switch (reason) {
+    case "expired":
+      return "El enlace de recuperación venció o ya se usó. Pide uno nuevo desde «¿Olvidaste tu contraseña?».";
+    case "missing-session":
+      return "No encontramos una recuperación activa. Abre el enlace del correo otra vez o pide uno nuevo.";
+    case "same-password":
+      return "Esa es tu contraseña actual. Elige una distinta.";
+    case "weak":
+      return "La contraseña no cumple los requisitos de seguridad del servicio.";
+    case "rate-limited":
+      return "Demasiados intentos seguidos. Espera unos minutos e inténtalo de nuevo.";
+    default:
+      return "No pudimos guardar la contraseña. Comprueba tu conexión e inténtalo de nuevo.";
+  }
 }
