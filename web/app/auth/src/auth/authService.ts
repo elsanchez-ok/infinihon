@@ -1,5 +1,5 @@
 import {
-  authSignIn, authSignUp, authRecover, authSignOut, authSignInWithIdToken, isAdminUser, postLoginPath, oauthAuthorizeUrl,
+  authSignIn, authSignUp, authRecover, authSignOut, authSignInWithIdToken, isAdminUser, destinationAfterLogin, oauthAuthorizeUrl,
   isEmailVerified, sendVerificationCode, verifyEmailCode, persistSession, type PendingTokens,
 } from "../lib/supabase";
 
@@ -53,7 +53,7 @@ export const authService: AuthService = {
     persistSession(tokens, remember);
     // Los administradores entran directo al centro de control.
     const admin = await isAdminUser(tokens.access_token);
-    return { ok: true, redirect: admin ? "/admin" : postLoginPath() };
+    return { ok: true, redirect: destinationAfterLogin(admin) };
   },
   register: async (input) => {
     const r = await authSignUp(input);
@@ -91,7 +91,7 @@ export const authService: AuthService = {
     const r = await authSignInWithIdToken(provider, idToken, nonce, true);
     if (!r.ok) return r;
     const admin = await isAdminUser();
-    return { ok: true, redirect: admin ? "/admin" : postLoginPath() };
+    return { ok: true, redirect: destinationAfterLogin(admin) };
   },
   logout: async () => {
     await authSignOut();
@@ -102,7 +102,7 @@ export const authService: AuthService = {
     if (!r.ok) return r;
     persistSession(tokens, remember);
     const admin = await isAdminUser(tokens.access_token);
-    return { ok: true, redirect: admin ? "/admin" : postLoginPath() };
+    return { ok: true, redirect: destinationAfterLogin(admin) };
   },
   resendVerification: async (tokens) => sendVerificationCode(tokens.access_token),
 };

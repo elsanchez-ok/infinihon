@@ -1,0 +1,158 @@
+/* Estilos propios de /oauth-consent. Reutiliza la tarjeta de cristal, la
+   imagen de marca y la tipografía de /auth (auth.css); aquí solo se define
+   lo que no existía: el bloque del cliente OAuth, la lista de permisos y
+   las dos acciones (autorizar / denegar). Todo hereda los tokens de color
+   del tema oscuro fijo de /auth. */
+
+.consent-panel { max-width: min(100%, 508px); }
+
+.consent-primary { margin-top: 26px; }
+.consent-primary.auth-submit { width: 100%; }
+
+/* ─────────── Bloque del cliente que pide acceso ─────────── */
+
+.consent-client {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 24px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--color-snow) 12%, transparent);
+  background: color-mix(in srgb, var(--color-obsidian) 48%, transparent);
+}
+
+.consent-client-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-snow) 18%, transparent);
+  background: color-mix(in srgb, var(--color-tech) 14%, transparent);
+  color: var(--color-snow);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.consent-client-mark img { width: 100%; height: 100%; object-fit: cover; }
+
+.consent-client-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+.consent-client-copy strong {
+  overflow: hidden;
+  color: var(--color-snow);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.consent-client-copy span {
+  overflow: hidden;
+  color: var(--color-steel);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: .01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.consent-badge {
+  flex: none;
+  padding: 4px 7px;
+  border: 1px solid color-mix(in srgb, var(--color-volt) 45%, transparent);
+  color: var(--color-volt);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 8px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+/* ─────────── Permisos (scopes) ─────────── */
+
+.consent-scopes { display: flex; flex-direction: column; gap: 11px; margin: 22px 0 0; padding: 0; list-style: none; }
+.consent-scopes li { display: flex; align-items: flex-start; gap: 11px; }
+.consent-scope-check {
+  display: grid;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin-top: 1px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--color-volt) 60%, transparent);
+  color: var(--color-volt);
+  font-size: 10px;
+  line-height: 1;
+}
+.consent-scopes li > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.consent-scopes strong { color: var(--color-snow); font-size: 13px; font-weight: 700; line-height: 1.35; }
+.consent-scopes em {
+  color: var(--color-steel);
+  font-size: 11.5px;
+  font-style: normal;
+  line-height: 1.5;
+}
+
+/* ─────────── Cuenta actual ─────────── */
+
+.consent-account {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--color-snow) 8%, transparent);
+  color: var(--color-steel);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.consent-account strong { color: var(--color-snow); font-weight: 700; }
+.consent-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-volt);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.consent-link:hover:not(:disabled) { color: var(--color-snow); }
+.consent-link:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ─────────── Acciones ─────────── */
+
+.consent-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 24px; }
+.consent-actions .auth-submit { margin-top: 0; }
+.consent-approve.auth-submit { width: 100%; }
+
+.consent-deny {
+  min-height: 46px;
+  padding: 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--color-snow) 16%, transparent);
+  background: transparent;
+  color: var(--color-steel);
+  font-size: 13px;
+  font-weight: 700;
+  transition: border-color .2s ease, color .2s ease, background .2s ease;
+}
+.consent-deny:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--color-snow) 34%, transparent);
+  background: color-mix(in srgb, var(--color-snow) 4%, transparent);
+  color: var(--color-snow);
+}
+.consent-deny:disabled { opacity: .6; }
+
+.consent-fineprint {
+  margin: 18px 0 0;
+  color: var(--color-steel);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+.consent-fineprint .auth-inline-link { font-size: 10.5px; }
+
+@media (max-width: 520px) {
+  .consent-client { gap: 10px; padding: 11px; }
+  .consent-client-mark { width: 36px; height: 36px; font-size: 15px; }
+  .consent-badge { display: none; }
+  .consent-scopes { gap: 9px; margin-top: 18px; }
+  .consent-actions { margin-top: 20px; }
+}

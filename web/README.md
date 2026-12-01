@@ -14,6 +14,7 @@ desde `infinihon.vercel.app`:
 | `/ghost-browser` | `proyectos.html`   | Proyectos       |
 | `/tienda`        | `tienda.html`      | Tienda Digital  |
 | `/auth`          | `auth.html`        | Acceso          |
+| `/oauth-consent` | `auth.html`        | Consentimiento OAuth 2.1 (proveedor de identidad para apps de terceros; ver [`docs/oauth-infinihon.md`](../docs/oauth-infinihon.md)) |
 | `/admin`         | `admin.html`       | Control Center  |
 | `/account`       | `account.html`     | Portal de usuario |
 

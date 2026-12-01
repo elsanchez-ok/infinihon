@@ -32,6 +32,24 @@ aplican con la Supabase CLI o el MCP de Supabase, no copiando estos archivos.
   Supabase (no hay SMTP propio configurado). Para mejorarlo: Project Settings →
   Auth → Emails → SMTP Settings en el dashboard de Supabase.
 
+### Proveedor de identidad OAuth 2.1 ("Continuar con InfiniHon")
+
+Supabase Auth puede actuar como servidor OAuth 2.1/OIDC para que otras apps del
+corporativo (Atelier Graphics) usen la misma cuenta de InfiniHon. Hoy el panel
+del proyecto lo tiene **desactivado**:
+
+```
+oauth_server_enabled = false
+oauth_server_authorization_path = null
+```
+
+Para activarlo: Authentication → OAuth Server (activar + path
+`/oauth-consent`) y registrar el cliente en Authentication → OAuth Apps. La
+pantalla de consentimiento ya existe en el sitio (`/oauth-consent`, ver
+`web/app/auth/src/oauth/`). Requiere además claves de firma asimétricas para
+poder emitir `id_token`. Guía completa, flujo y ejemplos para la app cliente:
+[`docs/oauth-infinihon.md`](../docs/oauth-infinihon.md).
+
 ## Entregabilidad del correo de `/contacto`
 
 Mientras el remitente sea el dominio compartido `onboarding@resend.dev`,
