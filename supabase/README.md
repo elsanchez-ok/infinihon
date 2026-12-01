@@ -18,7 +18,7 @@ aplican con la Supabase CLI o el MCP de Supabase, no copiando estos archivos.
 
 | Secret             | Uso                                                        |
 | ------------------ | ----------------------------------------------------------- |
-| `RESEND_API_KEY`   | API key de [resend.com](https://resend.com) para enviar el correo de notificación de `/contacto`. |
+| `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, `GMAIL_SENDER_ADDRESS` | Credenciales OAuth2 de `infinihon.hn@gmail.com` para el correo de notificación de `/contacto` y el de bienvenida. |
 | `CONTACT_TO_EMAIL` | Buzón de destino de esas notificaciones (`infinihon.hn@gmail.com`). |
 | `NVIDIA_API_KEY`   | API key de [build.nvidia.com](https://build.nvidia.com) (`nvapi-...`) para el asistente "Zuri IA" de `/account` (función `ai-chat`). |
 
@@ -64,11 +64,17 @@ Para que funcione de punta a punta hacen falta dos ajustes en el panel:
    correo vuelve a `/auth#access_token=…&type=recovery` y el sitio detecta el
    tipo `recovery`, guarda los tokens en `sessionStorage` y manda a
    `/auth/reset-password`.
-2. **SMTP propio** (Project Settings → Auth → SMTP Settings). Sin esto los
-   correos salen por el mailer compartido de Supabase: límite de unos pocos por
-   hora y alta probabilidad de caer en spam. Ya hay `RESEND_API_KEY`; Resend
-   ofrece SMTP en `smtp.resend.com:465`, usuario `resend` y la API key como
-   contraseña, con un remitente de un dominio verificado.
+2. **Correo de recuperación**. Hoy los correos de Auth salen por el mailer
+   compartido de Supabase: límite de unos pocos por hora y alta probabilidad de
+   caer en spam. **No se usa Resend** (su plan gratis solo entrega al dueño de
+   la cuenta hasta verificar un dominio propio; por eso `/contacto` y el correo
+   de bienvenida usan Gmail OAuth2, ver `functions/contact-form/index.ts`).
+
+   El plan gratuito de Supabase **no permite SMTP propio**, así que por ahora
+   se deja el mailer compartido y se avisa en la pantalla de revisar spam. Si
+   más adelante hace falta entregabilidad real, las dos salidas son el plan
+   Pro (SMTP propio) o una Edge Function con Gmail OAuth2 para el enlace de
+   recuperación, igual que ya se hace con `/contacto`.
 
 Nota de producto: las cuentas creadas con Google **no tienen contraseña**, así
 que no pueden usar la recuperación. La pantalla lo dice explícitamente
