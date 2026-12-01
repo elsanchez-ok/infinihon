@@ -30,6 +30,7 @@ const MIME_TYPES = {
 const APP_ROUTES = [
   ['/tienda', 'tienda.html'],
   ['/auth', 'auth.html'],
+  ['/oauth-consent', 'auth.html'],
   ['/admin', 'admin.html'],
   ['/account', 'account.html'],
   ['/member', 'member.html'],
@@ -99,4 +100,5 @@ server.listen(PORT, () => {
   console.log(`- Proyectos: http://localhost:${PORT}/proyectos`);
   console.log(`- Ghost Browser: http://localhost:${PORT}/ghost-browser`);
   console.log(`- Contacto:  http://localhost:${PORT}/contacto`);
+  console.log(`- Consentimiento OAuth: http://localhost:${PORT}/oauth-consent?authorization_id=...`);
 });
