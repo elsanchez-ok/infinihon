@@ -16,6 +16,7 @@
     { "source": "/auth/reset-password", "destination": "/auth.html" },
     { "source": "/oauth-consent", "destination": "/auth.html" },
     { "source": "/oauth/consent", "destination": "/auth.html" },
+    { "source": "/oauth/callback", "destination": "/auth.html" },
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/admin/:path*", "destination": "/admin.html" },
     { "source": "/portal-cliente", "destination": "/account.html" },

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import StoreApp from "./store/StoreApp";
 import AuthApp from "./auth/AuthApp";
 import ConsentApp from "./oauth/ConsentApp";
+import OAuthCallback from "./auth/OAuthCallback";
 
 export default function App() {
   const [pathname, setPathname] = useState(() => window.location.pathname);
@@ -32,6 +33,13 @@ export default function App() {
   // /oauth-consent. La ruta canónica del sitio es /oauth-consent.
   if (pathname === "/oauth-consent" || pathname === "/oauth/consent") {
     return <ConsentApp navigate={navigate} />;
+  }
+
+  // Vuelta del consentimiento cuando el usuario autoriza a InfiniHon con su
+  // propia cuenta (botón "Continuar con InfiniHon" del login). Va antes que la
+  // rama de /auth porque comparte prefijo conceptual pero no es /auth.
+  if (pathname === "/oauth/callback") {
+    return <OAuthCallback navigate={navigate} />;
   }
 
   if (pathname === "/auth" || pathname.startsWith("/auth/")) {

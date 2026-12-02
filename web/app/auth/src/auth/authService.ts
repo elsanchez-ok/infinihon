@@ -1,5 +1,5 @@
 import {
-  authSignIn, authSignUp, authRecover, authSignOut, authSignInWithIdToken, isAdminUser, destinationAfterLogin, oauthAuthorizeUrl,
+  authSignIn, authSignUp, authRecover, authSignOut, authSignInWithIdToken, isAdminUser, destinationAfterLogin,
   isEmailVerified, sendVerificationCode, verifyEmailCode, persistSession, type PendingTokens,
 } from "../lib/supabase";
 
@@ -25,8 +25,6 @@ export interface AuthService {
   login(input: { email: string; password: string; remember: boolean }): Promise<AuthResult>;
   register(input: { firstName: string; lastName: string; email: string; password: string }): Promise<AuthResult>;
   resetPassword(input: { email: string }): Promise<AuthResult>;
-  /** Microsoft (pendiente de credenciales): redirección completa vía GoTrue. */
-  oauth(provider: "microsoft"): Promise<AuthResult>;
   /** Google: ID token obtenido en el propio navegador con Google Identity
    * Services (ver googleIdentity.ts) — sin redirección, sin depender del
    * Client Secret del provider. */
@@ -74,16 +72,6 @@ export const authService: AuthService = {
     const r = await authRecover(email);
     return r.ok ? { ok: true } : r;
   },
-  oauth: async (provider) => {
-    // Flujo de redirección completa: GoTrue entrega el control al proveedor
-    // (Microsoft) y luego vuelve a esta misma página con la sesión en el
-    // fragmento de la URL (ver consumeOAuthRedirect en AuthApp). El
-    // navegador abandona la SPA, así que esta promesa no se resuelve en el
-    // caso feliz; solo existe para cumplir el tipo de retorno.
-    const redirectTo = `${window.location.origin}/auth${window.location.search}`;
-    window.location.assign(oauthAuthorizeUrl(provider === "microsoft" ? "azure" : "google", redirectTo));
-    return new Promise<AuthResult>(() => {});
-  },
   oauthIdToken: async (provider, idToken, nonce) => {
     // Las cuentas de Google ya probaron su correo ante Google: no pasan por
     // el código de 6 dígitos (ver backfill/trigger en la migración de
@@ -110,8 +98,9 @@ export const authService: AuthService = {
 export const authCapabilities = {
   emailPassword: true,
   // Google ya está configurado en Supabase (Authentication → Providers) con
-  // client_id/secret reales. Microsoft (Azure) aún no tiene credenciales.
+  // client_id/secret reales. "infinihon" es el OAuth 2.1 Server propio: el
+  // usuario autoriza a InfiniHon desde InfiniHon (ver auth/infinihon.ts).
   google: true,
-  microsoft: false,
+  infinihon: true,
   legalTermsPublished: false,
 } as const;
