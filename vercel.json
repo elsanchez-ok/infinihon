@@ -1,6 +1,10 @@
 {
   "version": 2,
   "outputDirectory": "web",
+  "redirects": [
+    { "source": "/account", "destination": "/portal-cliente", "permanent": true },
+    { "source": "/account/:path*", "destination": "/portal-cliente/:path*", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/assets/(.*)", "destination": "/assets/$1" },
     { "source": "/fonts/(.*)", "destination": "/fonts/$1" },
@@ -14,8 +18,8 @@
     { "source": "/oauth/consent", "destination": "/auth.html" },
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/admin/:path*", "destination": "/admin.html" },
-    { "source": "/account", "destination": "/account.html" },
-    { "source": "/account/:path*", "destination": "/account.html" },
+    { "source": "/portal-cliente", "destination": "/account.html" },
+    { "source": "/portal-cliente/:path*", "destination": "/account.html" },
     { "source": "/member", "destination": "/member.html" },
     { "source": "/member/:path*", "destination": "/member.html" },
     { "source": "/proyectos", "destination": "/proyectos.html" },

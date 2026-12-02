@@ -109,7 +109,7 @@ function Forbidden({ email }: { email: string }) {
           La cuenta <span className="font-mono text-snow">{email}</span> no tiene rol de administrador.
           Si deberías tenerlo, contacta al equipo de InfiniHon Corp.
         </p>
-        <a href="/account" className="mt-8 inline-flex h-11 items-center gap-2 rounded-lg bg-tech px-6 text-sm font-semibold text-snow hover:bg-[#1a75ff]">Ir a mi portal</a>
+        <a href="/portal-cliente" className="mt-8 inline-flex h-11 items-center gap-2 rounded-lg bg-tech px-6 text-sm font-semibold text-snow hover:bg-[#1a75ff]">Ir a mi portal</a>
         <button onClick={() => { void import("./supabaseSync").then((m) => m.signOutAndGo()); }} className="mt-4 text-xs text-steel hover:text-snow">Cerrar sesión</button>
       </main>
     </div>

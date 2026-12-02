@@ -299,7 +299,7 @@ export function RegisterForm({ navigate }: { navigate: Navigate }) {
       }
       if (result.ok && "session" in result && result.session) {
         setState("success");
-        window.setTimeout(() => window.location.assign("/account"), 500);
+        window.setTimeout(() => window.location.assign("/portal-cliente"), 500);
       }
       else if (result.ok) setState("success");
       else { setState("error"); setMessage(failureText(result.reason, "register")); }

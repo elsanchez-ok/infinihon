@@ -31,7 +31,7 @@ de escritorio ligero con arquitectura híbrida (Rust + WebView2).
 
 Este repositorio contiene el código fuente de todas las apps que sirven
 `infinihon.vercel.app`: landing/home, tienda, proyectos, acceso (`/auth`), portal de
-usuario (`/account`) y panel de control (`/admin`). Cada app vive en `web/app/<nombre>` y
+usuario (`/portal-cliente`) y panel de control (`/admin`). Cada app vive en `web/app/<nombre>` y
 se compila a un único HTML estático servido por Vercel. Detalles técnicos de build y
 despliegue en [`web/README.md`](web/README.md).
 

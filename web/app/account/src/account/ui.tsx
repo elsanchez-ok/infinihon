@@ -9,7 +9,7 @@ import { fmtDate, statusTone } from "./data";
 
 /* ─────────── Marca ─────────── */
 
-export function AccountMark({ href = "/account", onNavigate }: { href?: string; onNavigate?: (to: string) => void }) {
+export function AccountMark({ href = "/portal-cliente", onNavigate }: { href?: string; onNavigate?: (to: string) => void }) {
   return (
     <a href={href} onClick={(e) => { if (onNavigate) { e.preventDefault(); onNavigate(href); } }} className="flex flex-col items-center gap-1.5" aria-label="InfiniHon Corp. — inicio del portal">
       <img src="/assets/infinihon.png" alt="InfiniHon Corp." className="h-9 w-auto shrink-0" />

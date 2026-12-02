@@ -28,8 +28,8 @@ export function RequestsPage() {
   return (
     <>
       <PageHeader eyebrow="Mi InfiniHon Corp." title="Mis solicitudes" description="Consulta el progreso de tus solicitudes."
-        breadcrumbs={[{ label: "Inicio", to: "/account" }, { label: "Mis solicitudes" }]}
-        actions={<Button variant="primary" icon={Plus} onClick={() => navigate("/account/requests/new")}>Nueva solicitud</Button>} />
+        breadcrumbs={[{ label: "Inicio", to: "/portal-cliente" }, { label: "Mis solicitudes" }]}
+        actions={<Button variant="primary" icon={Plus} onClick={() => navigate("/portal-cliente/requests/new")}>Nueva solicitud</Button>} />
 
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
         {["Todas", ...requestStatuses].map((s) => (
@@ -41,10 +41,10 @@ export function RequestsPage() {
       </div>
 
       <Panel padded={false}>
-        <ResourceTable caption={t("Mis solicitudes")} columns={columns} rows={rows} getKey={(r) => r.id} onRowClick={(r) => navigate(`/account/requests/${r.id}`)}
+        <ResourceTable caption={t("Mis solicitudes")} columns={columns} rows={rows} getKey={(r) => r.id} onRowClick={(r) => navigate(`/portal-cliente/requests/${r.id}`)}
           empty={<EmptyState icon={Inbox} title={data.requests.length ? "Ninguna solicitud con este estado." : "Aún no tienes solicitudes"}
             description={data.requests.length ? "Prueba con otro filtro." : "¿Necesitas algo de InfiniHon Corp.? Crea una solicitud y el equipo te responderá."}
-            action={!data.requests.length && <Button variant="primary" icon={Plus} onClick={() => navigate("/account/requests/new")}>Solicitar un servicio</Button>} />} />
+            action={!data.requests.length && <Button variant="primary" icon={Plus} onClick={() => navigate("/portal-cliente/requests/new")}>Solicitar un servicio</Button>} />} />
       </Panel>
     </>
   );
@@ -64,13 +64,13 @@ export function RequestFormPage() {
     if (Object.keys(e).length) return;
     const created = await createRequest(form);
     toast("Solicitud enviada. Te contactaremos con una propuesta.");
-    navigate(`/account/requests/${created.id}`);
+    navigate(`/portal-cliente/requests/${created.id}`);
   };
 
   return (
     <>
       <PageHeader eyebrow="Nueva solicitud" title="Solicitar un servicio" description="Cuéntanos qué necesitas. Recibirás una respuesta con alcance y propuesta."
-        breadcrumbs={[{ label: "Mis solicitudes", to: "/account/requests" }, { label: "Nueva" }]} />
+        breadcrumbs={[{ label: "Mis solicitudes", to: "/portal-cliente/requests" }, { label: "Nueva" }]} />
       <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
         <Panel>
           <div className="space-y-5">
@@ -92,7 +92,7 @@ export function RequestFormPage() {
               
             </Field>
             <div className="flex flex-col gap-2 border-t border-white/[0.06] pt-5 sm:flex-row sm:justify-end">
-              <Button variant="ghost" onClick={() => navigate("/account/requests")}>Cancelar</Button>
+              <Button variant="ghost" onClick={() => navigate("/portal-cliente/requests")}>Cancelar</Button>
               <Button variant="primary" icon={Send} onClick={submit}>Enviar solicitud</Button>
             </div>
           </div>
@@ -126,10 +126,10 @@ export function RequestDetailPage({ id }: { id: string }) {
   if (!request) {
     return (
       <>
-        <PageHeader eyebrow="Solicitud" title="Solicitud no disponible" breadcrumbs={[{ label: "Mis solicitudes", to: "/account/requests" }, { label: "Detalle" }]} />
+        <PageHeader eyebrow="Solicitud" title="Solicitud no disponible" breadcrumbs={[{ label: "Mis solicitudes", to: "/portal-cliente/requests" }, { label: "Detalle" }]} />
         <Panel><EmptyState icon={Inbox} title="Esta solicitud no está en tu cuenta."
           description="Cada usuario solo puede ver sus propias solicitudes."
-          action={<Button onClick={() => navigate("/account/requests")}>Volver a mis solicitudes</Button>} /></Panel>
+          action={<Button onClick={() => navigate("/portal-cliente/requests")}>Volver a mis solicitudes</Button>} /></Panel>
       </>
     );
   }
@@ -140,9 +140,9 @@ export function RequestDetailPage({ id }: { id: string }) {
   return (
     <>
       <PageHeader eyebrow={`Solicitud ${request.id}`} title={request.title}
-        breadcrumbs={[{ label: "Mis solicitudes", to: "/account/requests" }, { label: request.id }]}
+        breadcrumbs={[{ label: "Mis solicitudes", to: "/portal-cliente/requests" }, { label: request.id }]}
         description={<span className="flex flex-wrap items-center gap-2"><StatusBadge status={request.status} /><span className="text-xs text-steel">{t("Creada")} {fmtDate(request.created)}</span></span>}
-        actions={<Button variant="ghost" icon={ArrowLeft} onClick={() => navigate("/account/requests")}>Volver</Button>} />
+        actions={<Button variant="ghost" icon={ArrowLeft} onClick={() => navigate("/portal-cliente/requests")}>Volver</Button>} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
@@ -181,8 +181,8 @@ export function RequestDetailPage({ id }: { id: string }) {
           <Panel title="Actividad"><Timeline entries={request.timeline} /></Panel>
           <Panel title="Acciones">
             <div className="flex flex-col gap-2">
-              <Button icon={Headphones} onClick={() => navigate(`/account/support?request=${request.id}`)}>Necesito ayuda</Button>
-              {service && <Button variant="ghost" onClick={() => navigate("/account/favorites")}>Ver servicio relacionado</Button>}
+              <Button icon={Headphones} onClick={() => navigate(`/portal-cliente/support?request=${request.id}`)}>Necesito ayuda</Button>
+              {service && <Button variant="ghost" onClick={() => navigate("/portal-cliente/favorites")}>Ver servicio relacionado</Button>}
               {canCancel && <Button variant="danger" onClick={() => setConfirm(true)}>Cancelar solicitud</Button>}
             </div>
           </Panel>
@@ -212,14 +212,14 @@ export function SupportPage() {
     if (Object.keys(e).length) return;
     const t = await createTicket(form);
     toast("Ticket creado. El equipo de soporte lo revisará.");
-    navigate(`/account/support/tickets/${t.id}`);
+    navigate(`/portal-cliente/support/tickets/${t.id}`);
   };
 
   return (
     <>
       <PageHeader eyebrow="Soporte" title="Soporte" description="Estamos aquí para ayudarte."
-        breadcrumbs={[{ label: "Inicio", to: "/account" }, { label: "Soporte" }]}
-        actions={<Button icon={Inbox} onClick={() => navigate("/account/support/tickets")}>Ver mis tickets</Button>} />
+        breadcrumbs={[{ label: "Inicio", to: "/portal-cliente" }, { label: "Soporte" }]}
+        actions={<Button icon={Inbox} onClick={() => navigate("/portal-cliente/support/tickets")}>Ver mis tickets</Button>} />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
         <Panel title="Nueva solicitud de soporte" description="Describe el problema y te responderemos por este mismo canal.">
@@ -254,7 +254,7 @@ export function SupportPage() {
             {data.tickets.length ? (
               <ul className="divide-y divide-white/[0.05]">
                 {data.tickets.slice(0, 5).map((t) => (
-                  <li key={t.id}><button onClick={() => navigate(`/account/support/tickets/${t.id}`)} className="w-full px-5 py-3 text-left hover:bg-white/[0.02]">
+                  <li key={t.id}><button onClick={() => navigate(`/portal-cliente/support/tickets/${t.id}`)} className="w-full px-5 py-3 text-left hover:bg-white/[0.02]">
                     <div className="flex items-center justify-between gap-2"><span className="truncate text-[13px] font-medium text-snow">{t.subject}</span><StatusBadge status={t.status} /></div>
                     <span className="mt-0.5 block font-mono text-[11px] text-steel">{t.id} · {fmtDate(t.updated)}</span>
                   </button></li>
@@ -289,8 +289,8 @@ export function TicketsPage() {
   return (
     <>
       <PageHeader eyebrow="Soporte" title="Mis tickets" description="Todas tus conversaciones con el equipo de soporte."
-        breadcrumbs={[{ label: "Soporte", to: "/account/support" }, { label: "Mis tickets" }]}
-        actions={<Button variant="primary" icon={Plus} onClick={() => navigate("/account/support")}>Nuevo ticket</Button>} />
+        breadcrumbs={[{ label: "Soporte", to: "/portal-cliente/support" }, { label: "Mis tickets" }]}
+        actions={<Button variant="primary" icon={Plus} onClick={() => navigate("/portal-cliente/support")}>Nuevo ticket</Button>} />
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
         {["Todos", ...ticketStatuses].map((s) => (
           <button key={s} onClick={() => setFilter(s)} aria-pressed={filter === s}
@@ -300,10 +300,10 @@ export function TicketsPage() {
         ))}
       </div>
       <Panel padded={false}>
-        <ResourceTable caption={t("Mis tickets de soporte")} columns={columns} rows={rows} getKey={(tk) => tk.id} onRowClick={(tk) => navigate(`/account/support/tickets/${tk.id}`)}
+        <ResourceTable caption={t("Mis tickets de soporte")} columns={columns} rows={rows} getKey={(tk) => tk.id} onRowClick={(tk) => navigate(`/portal-cliente/support/tickets/${tk.id}`)}
           empty={<EmptyState icon={LifeBuoy} title={data.tickets.length ? "Ningún ticket con este estado." : "Sin conversaciones de soporte"}
             description={data.tickets.length ? "Prueba con otro filtro." : "Cuando contactes a soporte, tus tickets aparecerán aquí."}
-            action={!data.tickets.length && <Button variant="primary" onClick={() => navigate("/account/support")}>Contactar soporte</Button>} />} />
+            action={!data.tickets.length && <Button variant="primary" onClick={() => navigate("/portal-cliente/support")}>Contactar soporte</Button>} />} />
       </Panel>
     </>
   );
@@ -318,10 +318,10 @@ export function TicketDetailPage({ id }: { id: string }) {
   if (!ticket) {
     return (
       <>
-        <PageHeader eyebrow="Ticket" title="Ticket no disponible" breadcrumbs={[{ label: "Mis tickets", to: "/account/support/tickets" }, { label: "Detalle" }]} />
+        <PageHeader eyebrow="Ticket" title="Ticket no disponible" breadcrumbs={[{ label: "Mis tickets", to: "/portal-cliente/support/tickets" }, { label: "Detalle" }]} />
         <Panel><EmptyState icon={LifeBuoy} title="Este ticket no está en tu cuenta."
           description="Solo puedes ver tus propias conversaciones de soporte."
-          action={<Button onClick={() => navigate("/account/support/tickets")}>Volver a mis tickets</Button>} /></Panel>
+          action={<Button onClick={() => navigate("/portal-cliente/support/tickets")}>Volver a mis tickets</Button>} /></Panel>
       </>
     );
   }
@@ -340,9 +340,9 @@ export function TicketDetailPage({ id }: { id: string }) {
   return (
     <>
       <PageHeader eyebrow={`Ticket ${ticket.id}`} title={ticket.subject}
-        breadcrumbs={[{ label: "Mis tickets", to: "/account/support/tickets" }, { label: ticket.id }]}
+        breadcrumbs={[{ label: "Mis tickets", to: "/portal-cliente/support/tickets" }, { label: ticket.id }]}
         description={<span className="flex flex-wrap items-center gap-2"><StatusBadge status={ticket.status} /><span className="text-xs text-steel">{t(ticket.category)} · {t("prioridad")} {t(ticket.priority).toLowerCase()} · {t("abierto")} {fmtDate(ticket.created)}</span></span>}
-        actions={<Button variant="ghost" icon={ArrowLeft} onClick={() => navigate("/account/support/tickets")}>Volver</Button>} />
+        actions={<Button variant="ghost" icon={ArrowLeft} onClick={() => navigate("/portal-cliente/support/tickets")}>Volver</Button>} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
@@ -381,7 +381,7 @@ export function TicketDetailPage({ id }: { id: string }) {
           </Panel>
           <Panel title="¿Necesitas más ayuda?">
             <p className="text-[13px] leading-relaxed text-steel">{t("Si el problema es urgente, abre un nuevo ticket marcándolo con prioridad alta.")}</p>
-            <Button size="sm" className="mt-3 w-full" onClick={() => navigate("/account/support")}>Nuevo ticket</Button>
+            <Button size="sm" className="mt-3 w-full" onClick={() => navigate("/portal-cliente/support")}>Nuevo ticket</Button>
           </Panel>
         </div>
       </div>
@@ -400,11 +400,11 @@ export function MessagesPage() {
   return (
     <>
       <PageHeader eyebrow="Soporte" title="Mensajes" description="Comunicación profesional entre tú y el equipo de InfiniHon Corp."
-        breadcrumbs={[{ label: "Inicio", to: "/account" }, { label: "Mensajes" }]} />
+        breadcrumbs={[{ label: "Inicio", to: "/portal-cliente" }, { label: "Mensajes" }]} />
       {data.tickets.length === 0 ? (
         <Panel><EmptyState icon={Inbox} title="No tienes mensajes"
           description="Cuando escribas a soporte, la conversación aparecerá aquí."
-          action={<Button variant="primary" onClick={() => navigate("/account/support")}>Contactar soporte</Button>} /></Panel>
+          action={<Button variant="primary" onClick={() => navigate("/portal-cliente/support")}>Contactar soporte</Button>} /></Panel>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
           <Panel title="Conversaciones" padded={false}>
@@ -436,7 +436,7 @@ export function MessagesPage() {
               </ul>
               <p className="mt-5 border-t border-white/[0.06] pt-4 text-[11.5px] text-steel">{t("Responde desde el ticket para añadir mensajes a esta conversación.")}</p>
               <div className="mt-3 flex gap-2">
-                <Button size="sm" icon={ArrowLeft} onClick={() => navigate(`/account/support/tickets/${open.id}`)}>Abrir ticket</Button>
+                <Button size="sm" icon={ArrowLeft} onClick={() => navigate(`/portal-cliente/support/tickets/${open.id}`)}>Abrir ticket</Button>
               </div>
             </Panel>
           ) : (

@@ -37,7 +37,7 @@ export function ProfilePage() {
   return (
     <>
       <PageHeader eyebrow="Cuenta" title="Mi perfil" description="Administra tu información personal."
-        breadcrumbs={[{ label: "Inicio", to: "/account" }, { label: "Mi perfil" }]}
+        breadcrumbs={[{ label: "Inicio", to: "/portal-cliente" }, { label: "Mi perfil" }]}
         actions={<><Button variant="ghost" disabled={!dirty} onClick={() => { setForm(data.profile); setErrors({}); }}>Descartar</Button><Button variant="primary" disabled={!dirty} onClick={save}>Guardar cambios</Button></>} />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
@@ -102,7 +102,7 @@ export function SecurityPage() {
   return (
     <>
       <PageHeader eyebrow="Cuenta" title="Seguridad" description="Protege y controla el acceso a tu cuenta."
-        breadcrumbs={[{ label: "Inicio", to: "/account" }, { label: "Seguridad" }]} />
+        breadcrumbs={[{ label: "Inicio", to: "/portal-cliente" }, { label: "Seguridad" }]} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Contraseña" description="Última actualización de tu contraseña.">
@@ -203,7 +203,7 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader eyebrow="Cuenta" title="Configuración" description="Preferencias de idioma, zona horaria y comunicación."
-        breadcrumbs={[{ label: "Inicio", to: "/account" }, { label: "Configuración" }]}
+        breadcrumbs={[{ label: "Inicio", to: "/portal-cliente" }, { label: "Configuración" }]}
           actions={<><Button variant="ghost" disabled={!dirty} onClick={() => setPrefs({ ...data.preferences, language: locale })}>Restaurar</Button>
             <Button variant="primary" disabled={!dirty} onClick={() => { patch({ preferences: prefs }); setLocale(prefs.language as Locale); toast("Preferencias guardadas para esta sesión."); }}>Guardar cambios</Button></>} />
 
@@ -262,7 +262,7 @@ export function NotificationsPage() {
   return (
     <>
       <PageHeader eyebrow="Cuenta" title="Notificaciones" description="Novedades de tus pedidos, servicios, seguridad y soporte."
-        breadcrumbs={[{ label: "Inicio", to: "/account" }, { label: "Notificaciones" }]}
+        breadcrumbs={[{ label: "Inicio", to: "/portal-cliente" }, { label: "Notificaciones" }]}
         actions={data.notifications.some((n) => !n.read) && <Button icon={Check} onClick={markAllRead}>Marcar todo como leído</Button>} />
 
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
@@ -289,7 +289,7 @@ export function NotificationsPage() {
               </li>
             ))}
           </ul>
-        ) : <EmptyState icon={Bell} title={data.notifications.length ? "Nada en esta categoría." : "No tienes notificaciones"} description="Cuando algo cambie en tu cuenta, te avisaremos aquí." action={<Button onClick={() => navigate("/account")}>Volver al inicio</Button>} />}
+        ) : <EmptyState icon={Bell} title={data.notifications.length ? "Nada en esta categoría." : "No tienes notificaciones"} description="Cuando algo cambie en tu cuenta, te avisaremos aquí." action={<Button onClick={() => navigate("/portal-cliente")}>Volver al inicio</Button>} />}
       </Panel>
     </>
   );

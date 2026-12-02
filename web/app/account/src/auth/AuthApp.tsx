@@ -78,8 +78,8 @@ export default function AuthApp({ pathname, navigate }: { pathname: string; navi
             <span>PORTAL DIGITAL <span className="auth-footer-separator">/</span> HONDURAS</span>
           </footer>
           <a
-            href="/account"
-            onClick={(e) => { e.preventDefault(); startDemoSession(); navigate("/account"); }}
+            href="/portal-cliente"
+            onClick={(e) => { e.preventDefault(); startDemoSession(); navigate("/portal-cliente"); }}
             className="auth-demo-entry"
           >
             <span>Explorar el portal en modo demostración <span aria-hidden="true">→</span></span>

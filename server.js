@@ -34,7 +34,7 @@ const APP_ROUTES = [
   ['/oauth-consent', 'auth.html'],
   ['/oauth/consent', 'auth.html'],
   ['/admin', 'admin.html'],
-  ['/account', 'account.html'],
+  ['/portal-cliente', 'account.html'],
   ['/member', 'member.html'],
   ['/proyectos', 'proyectos.html'],
   ['/ghost-browser', 'proyectos.html'],
@@ -70,6 +70,13 @@ const server = http.createServer((req, res) => {
     pathname = '/';
   }
 
+  // /account era el nombre anterior del portal: se conserva para no romper
+  // enlaces ya enviados (correos, marcadores) y se responde con 301.
+  if (pathname === '/account' || pathname.startsWith('/account/')) {
+    res.writeHead(301, { Location: pathname.replace('/account', '/portal-cliente') });
+    return res.end();
+  }
+
   // Rutas SPA de las aplicaciones
   if (pathname === '/') return sendFile(res, path.join(WEB, 'index.html'));
   for (const [route, file] of APP_ROUTES) {
@@ -97,7 +104,7 @@ server.listen(PORT, () => {
   console.log(`- Tienda:   http://localhost:${PORT}/tienda`);
   console.log(`- Login:    http://localhost:${PORT}/auth`);
   console.log(`- Admin:    http://localhost:${PORT}/admin`);
-  console.log(`- Account:  http://localhost:${PORT}/account`);
+  console.log(`- Portal:   http://localhost:${PORT}/portal-cliente`);
   console.log(`- Miembro:  http://localhost:${PORT}/member`);
   console.log(`- Proyectos: http://localhost:${PORT}/proyectos`);
   console.log(`- Ghost Browser: http://localhost:${PORT}/ghost-browser`);

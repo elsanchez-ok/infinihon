@@ -415,7 +415,7 @@ export function getSafeRedirect(): string | null {
 
 /** A dónde ir después de iniciar sesión, según la app actual (o el redirect pedido). */
 export function postLoginPath(): string {
-  return getSafeRedirect() ?? (window.location.pathname.startsWith("/admin") ? "/admin" : "/account");
+  return getSafeRedirect() ?? (window.location.pathname.startsWith("/admin") ? "/admin" : "/portal-cliente");
 }
 
 /**

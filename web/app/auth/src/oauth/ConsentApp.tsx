@@ -109,7 +109,7 @@ export default function ConsentApp({ navigate }: { navigate: (to: string) => voi
       }
       if (result.alreadyApproved) {
         // Ya había consentimiento para este cliente: no se pregunta otra vez.
-        window.location.assign(isSafeRedirect(result.redirectUrl) ? result.redirectUrl : "/account");
+        window.location.assign(isSafeRedirect(result.redirectUrl) ? result.redirectUrl : "/portal-cliente");
         return;
       }
       setView({ kind: "consent", details: result.details });
@@ -293,7 +293,7 @@ export default function ConsentApp({ navigate }: { navigate: (to: string) => voi
                 </div>
                 <div className="consent-actions">
                   {(view.reason === "expired" || view.reason === "missing" || view.reason === "unavailable") && (
-                    <button type="button" className="auth-submit consent-approve" onClick={() => navigate("/account")}>
+                    <button type="button" className="auth-submit consent-approve" onClick={() => navigate("/portal-cliente")}>
                       Ir a mi cuenta <span className="auth-submit-arrow" aria-hidden="true">↗</span>
                     </button>
                   )}

@@ -5,7 +5,7 @@ import AdminApp from "./admin/AdminApp";
 
 /**
  * InfiniHon Corp. — tres experiencias separadas:
- *   /account   Portal del usuario (su espacio personal)
+ *   /portal-cliente   Portal del usuario (su espacio personal)
  *   /auth      Acceso y registro
  *   /admin     Centro de control (administradores)
  * La tienda pública ya no forma parte de la aplicación.
@@ -28,10 +28,19 @@ export default function App() {
   // La raíz lleva al espacio del usuario.
   useEffect(() => {
     if (pathname === "/" || pathname === "") {
-      window.history.replaceState(null, "", "/account");
-      setPathname("/account");
+      window.history.replaceState(null, "", "/portal-cliente");
+      setPathname("/portal-cliente");
     }
   }, [pathname]);
+
+  // Nombre anterior del portal: enlaces viejos (correos, marcadores) siguen
+  // funcionando. En producción Vercel responde 301; esto cubre el caso de que
+  // el HTML se cargue igual en /account.
+  if (pathname === "/account" || pathname === "/account.html" || pathname.startsWith("/account/")) {
+    const target = pathname.replace("/account.html", "/portal-cliente").replace(/^\/account/, "/portal-cliente");
+    window.history.replaceState(null, "", target);
+    return <AccountApp pathname={target} navigate={navigate} />;
+  }
 
   if (pathname === "/admin" || pathname === "/admin.html" || pathname.startsWith("/admin/")) {
     return <AdminApp pathname={pathname.replace("/admin.html", "/admin")} navigate={navigate} />;
@@ -41,5 +50,5 @@ export default function App() {
     return <AuthApp pathname={pathname.replace("/auth.html", "/auth")} navigate={navigate} />;
   }
 
-  return <AccountApp pathname={pathname === "/account.html" ? "/account" : pathname} navigate={navigate} />;
+  return <AccountApp pathname={pathname === "/account.html" ? "/portal-cliente" : pathname} navigate={navigate} />;
 }
