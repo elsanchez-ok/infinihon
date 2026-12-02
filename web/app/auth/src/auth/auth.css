@@ -146,6 +146,9 @@ html[data-theme="dark"] .auth-brand-image-dark { display: block; }
 .auth-google-button > div { width: 100% !important; }
 .auth-google-button iframe { margin: 0 auto; max-width: 100%; }
 .auth-social-monogram { display: grid; width: 19px; height: 19px; place-items: center; border: 1px solid color-mix(in srgb, var(--color-snow) 23%, transparent); color: var(--color-snow); font-size: 10px; line-height: 1; }
+/* La "I" de InfiniHon: misma caja que el monograma de Google, pero con el
+   acento tecnológico para que se lea como marca y no como una letra suelta. */
+.auth-social-monogram-i { border-color: color-mix(in srgb, var(--color-tech) 55%, transparent); color: var(--color-tech); font-weight: 700; font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; }
 .auth-social-note { margin: 9px 0 0; color: var(--color-steel); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 9px; letter-spacing: .07em; text-align: center; }
 .auth-social-note span { padding: 0 3px; color: var(--color-tech); }
 .auth-divider { display: flex; align-items: center; gap: 15px; margin-top: 23px; color: var(--color-steel); font-size: 11px; white-space: nowrap; }

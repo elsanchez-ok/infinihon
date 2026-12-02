@@ -187,10 +187,10 @@ function GoogleButtonCell({ onCredential, pending }: {
   );
 }
 
-export function SocialAuth({ onMicrosoft, onGoogleCredential, pendingProvider }: {
-  onMicrosoft: () => void;
+export function SocialAuth({ onInfiniHon, onGoogleCredential, pendingProvider }: {
+  onInfiniHon: () => void;
   onGoogleCredential: (idToken: string, nonce: string) => void;
-  pendingProvider: "google" | "microsoft" | null;
+  pendingProvider: "google" | "infinihon" | null;
 }) {
   return (
     <div className="auth-social-area">
@@ -203,12 +203,15 @@ export function SocialAuth({ onMicrosoft, onGoogleCredential, pendingProvider }:
             <span>Continuar con Google</span>
           </button>
         )}
-        <button className="auth-social-button" type="button" disabled={!authCapabilities.microsoft || pendingProvider !== null} aria-busy={pendingProvider === "microsoft"} onClick={onMicrosoft} title={!authCapabilities.microsoft ? "Integración con Microsoft pendiente" : undefined} aria-label={!authCapabilities.microsoft ? "Continuar con Microsoft, próximamente" : "Continuar con Microsoft"}>
-          <span className="auth-social-monogram" aria-hidden="true">M</span>
-          <span>{pendingProvider === "microsoft" ? "Conectando..." : "Continuar con Microsoft"}</span>
+        {/* Acceso con la propia cuenta de InfiniHon: abre la pantalla de
+            consentimiento del proveedor OAuth 2.1 y vuelve a /oauth/callback.
+            Sustituye al botón de Microsoft, que nunca tuvo credenciales. */}
+        <button className="auth-social-button" type="button" disabled={!authCapabilities.infinihon || pendingProvider !== null} aria-busy={pendingProvider === "infinihon"} onClick={onInfiniHon} title="Entra con tu cuenta de InfiniHon, sin contraseña" aria-label="Continuar con InfiniHon">
+          <span className="auth-social-monogram auth-social-monogram-i" aria-hidden="true">I</span>
+          <span>{pendingProvider === "infinihon" ? "Conectando..." : "Continuar con InfiniHon"}</span>
         </button>
       </div>
-      {!authCapabilities.google && !authCapabilities.microsoft && <p className="auth-social-note">Google y Microsoft <span>·</span> Próximamente</p>}
+      {!authCapabilities.google && !authCapabilities.infinihon && <p className="auth-social-note">Google y InfiniHon <span>·</span> Próximamente</p>}
       <div className="auth-divider"><span>o continúa con tu correo</span></div>
     </div>
   );

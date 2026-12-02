@@ -33,6 +33,7 @@ const APP_ROUTES = [
   ['/auth/reset-password', 'auth.html'],
   ['/oauth-consent', 'auth.html'],
   ['/oauth/consent', 'auth.html'],
+  ['/oauth/callback', 'auth.html'],
   ['/admin', 'admin.html'],
   ['/portal-cliente', 'account.html'],
   ['/member', 'member.html'],

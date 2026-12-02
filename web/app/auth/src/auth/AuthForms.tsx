@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { authService, type AuthFailureReason, type PendingTokens } from "./authService";
 import { changeRecoveryPassword, getSafeRedirect, getAccessToken, triggerWelcomeEmail, type ChangePasswordOutcome } from "../lib/supabase";
+import { startInfiniHonLogin } from "./infinihon";
 import { AuthFeedback, AuthLink, FormField, PasswordField, PasswordStrength, ServiceNotice, SocialAuth, SubmitButton } from "./AuthFields";
 import {
   emailError,
@@ -199,24 +200,26 @@ export function LoginForm({ navigate, onSocialAuthError }: { navigate: Navigate;
   const form = useValidatedForm<LoginValues>({ email: "", password: "", remember: false }, validateLogin, "login");
   const [state, setState] = useState<SubmitState>("idle");
   const [message, setMessage] = useState("");
-  const [providerLoading, setProviderLoading] = useState<"google" | "microsoft" | null>(null);
+  const [providerLoading, setProviderLoading] = useState<"google" | "infinihon" | null>(null);
   const [verifyInfo, setVerifyInfo] = useState<{ tokens: PendingTokens; remember: boolean; email: string } | null>(null);
 
   // Los fallos de login social se avisan con el aviso flotante fuera de la
   // tarjeta (ver AuthApp), no con el mensaje inline del formulario.
-  async function signInWithMicrosoft() {
-    setProviderLoading("microsoft");
-    try {
-      const result = await authService.oauth("microsoft");
-      if (result.ok && !("needsVerification" in result)) {
-        setState("success");
-        if (result.redirect) { fireWelcomeEmail(); window.setTimeout(() => window.location.assign(result.redirect!), 500); }
-      } else { onSocialAuthError(); }
-    } catch {
-      onSocialAuthError();
-    } finally {
+  /**
+   * Acceso con la cuenta de InfiniHon (OAuth 2.1 + PKCE, ver auth/infinihon.ts).
+   * El navegador sale hacia la pantalla de consentimiento; al volver,
+   * /oauth/callback canjea el código y guarda la sesión. No pasa por
+   * authService porque no es un proveedor de Supabase Auth, sino InfiniHon
+   * actuando como proveedor de identidad de sí mismo.
+   */
+  async function signInWithInfiniHon() {
+    setProviderLoading("infinihon");
+    const result = await startInfiniHonLogin({ returnTo: getSafeRedirect() ?? "/portal-cliente" });
+    if (!result.ok) {
       setProviderLoading(null);
+      onSocialAuthError();
     }
+    // Si salió bien, el navegador ya está saliendo hacia InfiniHon.
   }
 
   async function signInWithGoogleCredential(idToken: string, nonce: string) {
@@ -276,7 +279,7 @@ export function LoginForm({ navigate, onSocialAuthError }: { navigate: Navigate;
   return (
     <div className="auth-view">
       <FormHeading step="01" title="Bienvenido de nuevo." description="Accede a tu cuenta de InfiniHon Corp." />
-      <SocialAuth onMicrosoft={signInWithMicrosoft} onGoogleCredential={signInWithGoogleCredential} pendingProvider={providerLoading} />
+      <SocialAuth onInfiniHon={signInWithInfiniHon} onGoogleCredential={signInWithGoogleCredential} pendingProvider={providerLoading} />
       <ServiceNotice />
       <form className="auth-form" onSubmit={submit} noValidate>
         <FormField
