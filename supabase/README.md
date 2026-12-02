@@ -8,7 +8,7 @@ aplican con la Supabase CLI o el MCP de Supabase, no copiando estos archivos.
 - `functions/contact-form/` — copia de referencia de la Edge Function que
   recibe los envíos de `/contacto` (ver comentarios en el propio archivo).
 - `functions/ai-chat/` — copia de referencia de la Edge Function que atiende
-  el asistente "Zuri IA" del portal de usuario (`/account`): recibe el
+  el asistente "Zuri IA" del portal de usuario (`/portal-cliente`): recibe el
   historial de chat de un usuario autenticado, arma un contexto con SUS
   propios datos (perfil, pedidos, solicitudes, tickets — vía su propio JWT,
   filtrado por las políticas RLS de cada tabla) y llama a la API de NVIDIA

@@ -27,30 +27,33 @@ import "./account.css";
 interface NavItem { label: string; to: string; icon: React.ComponentType<{ className?: string }> }
 
 const groups: { label: string; items: NavItem[] }[] = [
-  { label: "Resumen", items: [{ label: "Inicio", to: "/account", icon: Compass }] },
+  { label: "Resumen", items: [{ label: "Inicio", to: "/portal-cliente", icon: Compass }] },
   { label: "Mi InfiniHon Corp.", items: [
-    { label: "Mis servicios", to: "/account/services", icon: Boxes },
-    { label: "Mis pedidos", to: "/account/orders", icon: Package },
-    { label: "Mis solicitudes", to: "/account/requests", icon: Send },
-    { label: "Favoritos", to: "/account/favorites", icon: Heart },
+    { label: "Mis servicios", to: "/portal-cliente/services", icon: Boxes },
+    { label: "Mis pedidos", to: "/portal-cliente/orders", icon: Package },
+    { label: "Mis solicitudes", to: "/portal-cliente/requests", icon: Send },
+    { label: "Favoritos", to: "/portal-cliente/favorites", icon: Heart },
   ] },
   { label: "Soporte", items: [
-    { label: "Soporte", to: "/account/support", icon: Headphones },
-    { label: "Mensajes", to: "/account/messages", icon: LifeBuoy },
-    { label: "Centro de ayuda", to: "/account/help", icon: HelpCircle },
+    { label: "Soporte", to: "/portal-cliente/support", icon: Headphones },
+    { label: "Mensajes", to: "/portal-cliente/messages", icon: LifeBuoy },
+    { label: "Centro de ayuda", to: "/portal-cliente/help", icon: HelpCircle },
   ] },
   { label: "Cuenta", items: [
-    { label: "Mi perfil", to: "/account/profile", icon: User },
-    { label: "Seguridad", to: "/account/security", icon: ShieldCheck },
-    { label: "Configuración", to: "/account/settings", icon: Settings },
-    { label: "Notificaciones", to: "/account/notifications", icon: Bell },
-    { label: "Facturación", to: "/account/billing", icon: FileText },
-    { label: "Organización", to: "/account/organization", icon: Users },
-    { label: "Documentos", to: "/account/documents", icon: FileText },
+    { label: "Mi perfil", to: "/portal-cliente/profile", icon: User },
+    { label: "Seguridad", to: "/portal-cliente/security", icon: ShieldCheck },
+    { label: "Configuración", to: "/portal-cliente/settings", icon: Settings },
+    { label: "Notificaciones", to: "/portal-cliente/notifications", icon: Bell },
+    { label: "Facturación", to: "/portal-cliente/billing", icon: FileText },
+    { label: "Organización", to: "/portal-cliente/organization", icon: Users },
+    { label: "Documentos", to: "/portal-cliente/documents", icon: FileText },
   ] },
 ];
 
-const isActive = (path: string, to: string) => (to === "/account" ? path === "/account" : path === to || path.startsWith(to + "/"));
+// Coincidencia exacta o por prefijo. Se compara con "/" para que
+// "/portal-cliente/orders" active "Mis pedidos" y no "Inicio": con un prefijo a
+// secas, toda ruta del portal empezaría por el del inicio.
+const isActive = (path: string, to: string) => path === to || path.startsWith(to.endsWith("/") ? to : to + "/");
 
 function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { data, pathname, navigate } = useAccount();
@@ -74,7 +77,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
                       {on && <span className="absolute left-0 top-2.5 bottom-2.5 w-[2px] rounded-full bg-volt" aria-hidden />}
                       <i.icon className={cn("h-4 w-4 shrink-0", on && "text-volt")} aria-hidden />
                       <span className="flex-1 truncate">{i.label}</span>
-                      {i.to === "/account/notifications" && data.notifications.some((n) => !n.read) && <span className="h-1.5 w-1.5 rounded-full bg-volt" aria-label="Sin leer" />}
+                      {i.to === "/portal-cliente/notifications" && data.notifications.some((n) => !n.read) && <span className="h-1.5 w-1.5 rounded-full bg-volt" aria-label="Sin leer" />}
                     </a>
                   </li>
                 );
@@ -116,8 +119,8 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
     if (!term) return [];
     const hit = (s: string) => s.toLowerCase().includes(term);
     const out: { label: string; meta: string; to: string }[] = [];
-    data.requests.filter((r) => hit(r.title + r.id)).forEach((r) => out.push({ label: r.title, meta: "Solicitud", to: `/account/requests/${r.id}` }));
-    data.tickets.filter((t) => hit(t.subject + t.id)).forEach((t) => out.push({ label: t.subject, meta: "Ticket", to: `/account/support/tickets/${t.id}` }));
+    data.requests.filter((r) => hit(r.title + r.id)).forEach((r) => out.push({ label: r.title, meta: "Solicitud", to: `/portal-cliente/requests/${r.id}` }));
+    data.tickets.filter((t) => hit(t.subject + t.id)).forEach((t) => out.push({ label: t.subject, meta: "Ticket", to: `/portal-cliente/support/tickets/${t.id}` }));
     groups.flatMap((g) => g.items).filter((i) => hit(i.label)).forEach((i) => out.push({ label: i.label, meta: "Sección", to: i.to }));
     return out.slice(0, 8);
   }, [q, data.requests, data.tickets]);
@@ -173,7 +176,7 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
                     ))}
                   </ul>
                 ) : <p className="px-4 py-8 text-center text-xs text-steel">No tienes notificaciones todavía.</p>}
-                <button className="w-full border-t border-white/[0.06] px-4 py-2.5 text-xs text-steel hover:text-snow" onClick={() => { setBellOpen(false); navigate("/account/notifications"); }}>Ver todas</button>
+                <button className="w-full border-t border-white/[0.06] px-4 py-2.5 text-xs text-steel hover:text-snow" onClick={() => { setBellOpen(false); navigate("/portal-cliente/notifications"); }}>Ver todas</button>
               </div>
             )}
           </div>
@@ -192,7 +195,7 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
                   <div className="text-sm font-semibold">{data.profileCompleted ? displayName(data.profile) : session?.email || "Usuario de InfiniHon Corp."}</div>
                   <div className="mt-0.5 truncate text-xs text-steel">{data.profile.email || session?.email || "Correo sin confirmar"}</div>
                 </div>
-                {[{ label: "Mi perfil", icon: User, to: "/account/profile" }, { label: "Seguridad", icon: ShieldCheck, to: "/account/security" }, { label: "Configuración", icon: Settings, to: "/account/settings" }].map((i) => (
+                {[{ label: "Mi perfil", icon: User, to: "/portal-cliente/profile" }, { label: "Seguridad", icon: ShieldCheck, to: "/portal-cliente/security" }, { label: "Configuración", icon: Settings, to: "/portal-cliente/settings" }].map((i) => (
                   <button key={i.label} role="menuitem" onClick={() => { setMenuOpen(false); navigate(i.to); }} className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-snow/90 hover:bg-white/[0.04]">
                     <i.icon className="h-4 w-4 text-steel" aria-hidden />{i.label}
                   </button>
@@ -219,10 +222,10 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
 
 const onboardingSteps = [
   { title: "Bienvenido a InfiniHon Corp.", text: "Este es tu espacio personal: aquí gestionas tus servicios, pedidos, solicitudes y soporte.", to: "" },
-  { title: "Completa tu perfil", text: "Añade tu nombre y datos de contacto para que el equipo pueda atenderte mejor.", to: "/account/profile" },
-  { title: "Explora los servicios", text: "Descubre lo que InfiniHon Corp. puede implementar para tu operación y guarda tus favoritos.", to: "/account/favorites" },
-  { title: "Configura tu seguridad", text: "Revisa la verificación en dos pasos y las sesiones activas de tu cuenta.", to: "/account/security" },
-  { title: "Todo listo", text: "Ya puedes empezar. Si necesitas ayuda, el soporte está a un clic.", to: "/account/support" },
+  { title: "Completa tu perfil", text: "Añade tu nombre y datos de contacto para que el equipo pueda atenderte mejor.", to: "/portal-cliente/profile" },
+  { title: "Explora los servicios", text: "Descubre lo que InfiniHon Corp. puede implementar para tu operación y guarda tus favoritos.", to: "/portal-cliente/favorites" },
+  { title: "Configura tu seguridad", text: "Revisa la verificación en dos pasos y las sesiones activas de tu cuenta.", to: "/portal-cliente/security" },
+  { title: "Todo listo", text: "Ya puedes empezar. Si necesitas ayuda, el soporte está a un clic.", to: "/portal-cliente/support" },
 ];
 
 function Onboarding() {
@@ -275,7 +278,7 @@ function Router({ section, id, sub, navigate }: { section?: string; id?: string;
         <PageHeader title="No encontramos esta página" description="La dirección no existe en tu espacio de InfiniHon Corp." />
         <Panel><EmptyState icon={Compass} title="Página no encontrada"
           description="Revisa la dirección o vuelve al inicio de tu espacio."
-          action={<Button variant="primary" onClick={() => navigate("/account")}>Volver al inicio</Button>} /></Panel>
+          action={<Button variant="primary" onClick={() => navigate("/portal-cliente")}>Volver al inicio</Button>} /></Panel>
       </>
     );
   }

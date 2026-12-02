@@ -225,7 +225,7 @@ Notas para Atelier:
   autorizadas" en el portal de usuario
   ([discusión](https://github.com/orgs/supabase/discussions/38022)); el
   consentimiento se puede borrar desde el panel (o cuando exista esa API,
-  añadir una sección en `/account`).
+  añadir una sección en `/portal-cliente`).
 - Si un `refresh_token` se filtra, rotarlo no invalida automáticamente la
   sesión de la app: rotar el `client_secret` (clientes confidenciales) o borrar
   el consentimiento.

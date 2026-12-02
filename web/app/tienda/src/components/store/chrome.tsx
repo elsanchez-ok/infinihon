@@ -7,7 +7,7 @@ import { ArrowIcon, Corners, ThemeToggle } from "../ui";
 import { hasStoredSession } from "../../auth/session";
 
 /**
- * "Cuenta" es una sub-app aparte (/account, fuera del router interno de la
+ * "Cuenta" es una sub-app aparte (/portal-cliente, fuera del router interno de la
  * tienda), así que no se navega con el `navigate()` de la tienda (ese solo
  * mueve el historial dentro de /tienda) sino con una navegación real de
  * página. Si ya hay sesión guardada vamos directo a /account; si no, a
@@ -16,7 +16,7 @@ import { hasStoredSession } from "../../auth/session";
  * así que no hace falta pasarle ?redirect= explícito.
  */
 function goToAccount() {
-  window.location.assign(hasStoredSession() ? "/account" : "/auth");
+  window.location.assign(hasStoredSession() ? "/portal-cliente" : "/auth");
 }
 
 /* ------------------------------------------------------------------- logo */

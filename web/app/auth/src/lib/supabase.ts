@@ -415,7 +415,20 @@ export function getSafeRedirect(): string | null {
 
 /** A dónde ir después de iniciar sesión, según la app actual (o el redirect pedido). */
 export function postLoginPath(): string {
-  return getSafeRedirect() ?? (window.location.pathname.startsWith("/admin") ? "/admin" : "/account");
+  return getSafeRedirect() ?? (window.location.pathname.startsWith("/admin") ? "/admin" : "/portal-cliente");
+}
+
+/**
+ * Destino final tras autenticarse, cuando además se sabe si la cuenta es
+ * administradora. Orden de prioridad:
+ *   1. Lo que pidió la URL (`?redirect=...`): si alguien venía a mitad de un
+ *      flujo — p. ej. la pantalla de consentimiento OAuth con
+ *      `?authorization_id=...` — tiene que volver ahí, aunque sea admin.
+ *   2. El centro de control, si es administrador.
+ *   3. El portal de cuenta.
+ */
+export function destinationAfterLogin(isAdmin: boolean): string {
+  return getSafeRedirect() ?? (isAdmin ? "/admin" : postLoginPath());
 }
 
 /**

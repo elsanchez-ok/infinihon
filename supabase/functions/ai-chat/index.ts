@@ -1,5 +1,5 @@
 // Edge Function: ai-chat
-// Asistente de IA del portal de usuario (/account), llamado "Zuri". Recibe
+// Asistente de IA del portal de usuario (/portal-cliente), llamado "Zuri". Recibe
 // el historial de la conversación desde el navegador y llama a la API de
 // NVIDIA NIM del lado del servidor: la clave de NVIDIA nunca viaja al
 // cliente.

@@ -190,7 +190,7 @@ export async function authSignOut(): Promise<void> {
 
 /** A dónde ir después de iniciar sesión, según la app actual. */
 export function postLoginPath(): string {
-  return window.location.pathname.startsWith("/admin") ? "/admin" : "/account";
+  return window.location.pathname.startsWith("/admin") ? "/admin" : "/portal-cliente";
 }
 
 /** Consulta si la sesión actual pertenece a un administrador (profiles.is_admin). */

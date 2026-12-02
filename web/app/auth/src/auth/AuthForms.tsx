@@ -336,7 +336,7 @@ export function RegisterForm({ navigate }: { navigate: Navigate }) {
       if (result.ok && "session" in result && result.session) {
         setState("success");
         fireWelcomeEmail();
-        window.setTimeout(() => window.location.assign(getSafeRedirect() ?? "/account"), 500);
+        window.setTimeout(() => window.location.assign(getSafeRedirect() ?? "/portal-cliente"), 500);
       }
       else if (result.ok) setState("success");
       else { setState("error"); setMessage(failureText(result.reason, "register")); }
@@ -544,7 +544,7 @@ export function ResetPasswordForm({ navigate }: { navigate: Navigate }) {
   }
 
   if (state === "success") {
-    return <Completion title="Contraseña actualizada." description="Ya puedes entrar con tu contraseña nueva. Te llevamos a tu cuenta." navigate={navigate} destination="/account" action="Ir a mi cuenta" />;
+    return <Completion title="Contraseña actualizada." description="Ya puedes entrar con tu contraseña nueva. Te llevamos a tu cuenta." navigate={navigate} destination="/portal-cliente" action="Ir a mi cuenta" />;
   }
 
   return (

@@ -323,7 +323,7 @@ Deno.serve(async (req: Request) => {
             </tr>
             <tr>
               <td align="center" style="padding:8px 32px 32px 32px;">
-                <a href="${SITE_URL}/account" style="display:inline-block;background-color:#0066FF;color:#FFFFFF;text-decoration:none;font-size:15px;font-weight:bold;padding:14px 32px;border-radius:8px;font-family:Arial,Helvetica,sans-serif;">Ir a mi cuenta</a>
+                <a href="${SITE_URL}/portal-cliente" style="display:inline-block;background-color:#0066FF;color:#FFFFFF;text-decoration:none;font-size:15px;font-weight:bold;padding:14px 32px;border-radius:8px;font-family:Arial,Helvetica,sans-serif;">Ir a mi cuenta</a>
               </td>
             </tr>
             <tr>
